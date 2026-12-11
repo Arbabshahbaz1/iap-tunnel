@@ -1,0 +1,39 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            script: dist:mac
+          - os: ubuntu-latest
+            script: dist:linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run ${{ matrix.script }}
+      - name: Package
+        shell: bash
+        run: |
+          cd dist
+          for d in */; do
+            name="${d%/}"
+            if [ "$RUNNER_OS" = "macOS" ]; then
+              ditto -c -k --sequesterRsrc --keepParent "$name" "${name// /-}.zip"
+            else
+              zip -qr "${name// /-}.zip" "$name"
+            fi
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

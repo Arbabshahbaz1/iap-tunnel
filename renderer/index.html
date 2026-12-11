@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>IAP Tunnel</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>IAP Tunnel</h1>
+  <span id="acct" class="pill" title="gcloud account"></span>
+  <span class="spacer"></span>
+  <button id="btn-add" class="primary">+ Add tunnel</button>
+  <button id="btn-activity" title="Activity log">Activity</button>
+  <button id="btn-stopall">Stop all</button>
+  <button id="btn-settings" title="Settings">⚙</button>
+</header>
+<div id="banner" hidden></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Filter tunnels…" autocomplete="off"></div>
+<main id="list"></main>
+<div id="menu" class="menu" hidden></div>
+
+<dialog id="dlg-edit">
+  <form method="dialog" id="form-edit" novalidate>
+    <h2 id="edit-title">Add tunnel</h2>
+    <div class="grid">
+      <label>Name<input name="label" required maxlength="80"><span class="err" data-err="label"></span></label>
+      <label>Group<input name="group" maxlength="40" list="groups" placeholder="Ungrouped"><datalist id="groups"></datalist><datalist id="dl-projects"></datalist><datalist id="dl-instances"></datalist><span class="err" data-err="group"></span></label>
+      <label>Type<select name="type"></select></label>
+      <label>Mode<select name="mode">
+        <option value="ssh-forward">Via bastion (SSH port-forward)</option>
+        <option value="iap-direct">Direct to VM port (start-iap-tunnel)</option></select></label>
+      <label>GCP project<input name="project" required placeholder="my-project-id" list="dl-projects"><span class="err" data-err="project"></span></label>
+      <label>Zone<input name="zone" required placeholder="us-central1-a"><span class="err" data-err="zone"></span></label>
+      <label>VM instance (bastion)<input name="instance" required placeholder="bastion" list="dl-instances"><span class="err" data-err="instance"></span></label>
+      <label data-for="ssh-forward">Remote host / IP<input name="remoteHost" placeholder="10.0.0.5"><span class="err" data-err="remoteHost"></span></label>
+      <label>Remote port<input name="remotePort" type="number" min="1" max="65535" required><span class="err" data-err="remotePort"></span></label>
+      <label>Local port <small>(empty = auto)</small><input name="localPort" type="number" min="0" max="65535" placeholder="auto"><span class="err" data-err="localPort"></span></label>
+      <label>Close when idle for (minutes) <small>(0 = never; no traffic)</small><input name="idleStopMinutes" type="number" min="0" max="1440" value="0"><span class="err" data-err="idleStopMinutes"></span></label>
+      <label>Always close after (minutes) <small>(0 = never)</small><input name="autoStopMinutes" type="number" min="0" max="1440" value="0"><span class="err" data-err="autoStopMinutes"></span></label>
+      <label class="check"><input name="protected" type="checkbox"> Production: ask for confirmation before opening</label>
+      <label class="check"><input name="autoStart" type="checkbox"> Open automatically when the app starts <span class="err" data-err="autoStart"></span></label>
+    </div>
+    <div class="discover">
+      <button type="button" id="disc-projects">Find my projects</button>
+      <button type="button" id="disc-vms">Find VMs in project</button>
+      <span id="disc-status" class="muted"></span>
+    </div>
+    <div class="actions"><button type="button" id="edit-cancel">Cancel</button><button type="submit" class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-log">
+  <h2 id="log-title">Log</h2>
+  <pre id="log-body"></pre>
+  <div class="actions"><button id="log-copy">Copy</button><button id="log-close" class="primary">Close</button></div>
+</dialog>
+
+<dialog id="dlg-reason">
+  <form method="dialog" id="form-reason">
+    <h2>Open production tunnel</h2>
+    <p id="reason-names" class="muted"></p>
+    <label>Reason <small>(saved in the activity log, e.g. ticket ID and purpose)</small><input id="reason-input" maxlength="200" autocomplete="off" placeholder="DEVOPS-1234: check replication lag"></label>
+    <span class="err" id="reason-err"></span>
+    <div class="actions"><button type="button" id="reason-cancel">Cancel</button><button type="submit" class="danger">Open tunnel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-activity">
+  <h2>Activity</h2>
+  <input id="act-filter" type="search" placeholder="Filter by tunnel or event…" autocomplete="off">
+  <div id="act-body"></div>
+  <div class="actions"><button id="act-folder">Show file</button><button id="act-csv">Export CSV…</button><button id="act-refresh">Refresh</button><button id="act-close" class="primary">Close</button></div>
+</dialog>
+
+<dialog id="dlg-settings">
+  <form method="dialog" id="form-settings">
+    <h2>Settings</h2>
+    <label class="check"><input type="checkbox" name="forceIPv4"> Force IPv4 for gcloud <small>(fixes "Network is unreachable" on some VPNs)</small></label>
+    <label class="check"><input type="checkbox" name="autoReconnect"> Reconnect automatically when a tunnel drops</label>
+    <label>Max reconnect attempts<input type="number" name="maxReconnectAttempts" min="0" max="50"></label>
+    <label class="check"><input type="checkbox" name="notifications"> Desktop notifications</label>
+    <label class="check"><input type="checkbox" name="requireReason"> Ask for a reason before opening production tunnels (saved in the activity log)</label>
+    <label class="check"><input type="checkbox" name="healthCheck"> Health checks: verify tunnels really carry traffic and restart dead ones</label>
+    <label class="check"><input type="checkbox" name="launchAtLogin"> Launch at login (packaged app only)</label>
+    <label>gcloud path <small>(leave empty to auto-detect)</small><input name="gcloudPath" placeholder="/usr/local/bin/gcloud"></label>
+    <div class="row-btns"><button type="button" id="set-import">Import tunnels…</button><button type="button" id="set-export">Export tunnels…</button><button type="button" id="set-logs">Open log folder</button></div>
+    <p class="muted" id="about"></p>
+    <div class="actions"><button type="button" id="set-cancel">Cancel</button><button type="submit" class="primary">Save</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body></html>

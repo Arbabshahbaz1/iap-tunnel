@@ -1,0 +1,29 @@
+{
+  "name": "iap-tunnel",
+  "version": "0.4.0",
+  "description": "A small desktop app to open and manage Google Cloud IAP TCP tunnels (databases, Redis, anything) with one click.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "icon": "python3 scripts/make-icon.py",
+    "dist": "electron-packager . \"IAP Tunnel\" --platform=darwin --arch=arm64 --out=dist --overwrite --icon=build/icon --ignore=\"^/(dist|test|docs|scripts|examples|\\.github)\"",
+    "dist:mac": "electron-packager . \"IAP Tunnel\" --platform=darwin --arch=arm64,x64 --out=dist --overwrite --icon=build/icon --ignore=\"^/(dist|test|docs|scripts|examples|\\.github)\"",
+    "dist:linux": "electron-packager . \"IAP Tunnel\" --platform=linux --arch=x64 --out=dist --overwrite --ignore=\"^/(dist|test|docs|scripts|examples|\\.github)\""
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "@electron/packager": "^18.3.0"
+  },
+  "license": "MIT",
+  "keywords": [
+    "iap",
+    "gcp",
+    "google-cloud",
+    "tunnel",
+    "electron",
+    "postgres",
+    "bastion"
+  ],
+  "private": false
+}

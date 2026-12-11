@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "tunnels": [
+    {
+      "id": "dev-postgres",
+      "label": "Dev PostgreSQL",
+      "group": "Development",
+      "type": "postgres",
+      "mode": "ssh-forward",
+      "project": "my-dev-project",
+      "zone": "us-central1-a",
+      "instance": "bastion-dev",
+      "remoteHost": "10.0.0.5",
+      "remotePort": 5432,
+      "localPort": 5446,
+      "protected": false,
+      "autoStopMinutes": 0
+    },
+    {
+      "id": "prod-postgres-replica",
+      "label": "Prod PostgreSQL (read replica)",
+      "group": "Production",
+      "type": "postgres",
+      "mode": "ssh-forward",
+      "project": "my-prod-project",
+      "zone": "europe-west1-b",
+      "instance": "bastion-prod",
+      "remoteHost": "10.10.0.7",
+      "remotePort": 5432,
+      "localPort": 0,
+      "protected": true,
+      "autoStopMinutes": 120
+    },
+    {
+      "id": "dev-redis",
+      "label": "Dev Redis (VM itself)",
+      "group": "Development",
+      "type": "redis",
+      "mode": "iap-direct",
+      "project": "my-dev-project",
+      "zone": "us-central1-a",
+      "instance": "redis-vm",
+      "remotePort": 6379,
+      "localPort": 0,
+      "protected": false,
+      "autoStopMinutes": 0
+    }
+  ]
+}
