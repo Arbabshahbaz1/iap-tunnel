@@ -63,3 +63,5 @@ dialog form > label { margin-bottom: 10px; }
 #act-filter { width: 100%; }
 
 .ev-idle-closed { color: var(--warn); }
+
+.badge { white-space: nowrap; }

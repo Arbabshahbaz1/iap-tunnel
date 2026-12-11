@@ -7,6 +7,10 @@ commands in your shell history.
 
 It is a thin, careful wrapper around the `gcloud` CLI: no credentials are stored or handled by the app.
 
+![IAP Tunnel main window](docs/screenshots/main.png)
+
+<sub>Screenshots use demo data (fake projects and hosts).</sub>
+
 ## Features
 
 - **One-click tunnels**: define a tunnel once, then Open / Stop it from a list grouped by environment.
@@ -39,6 +43,16 @@ It is a thin, careful wrapper around the `gcloud` CLI: no credentials are stored
   happen when IPv6 to `tunnel.cloudproxy.app` is broken (typical with VPNs such as Tailscale).
 - **Import / export** your tunnel list as JSON to share with teammates.
 - Search/filter, collapsible groups, uptime display, light and dark mode.
+
+## Screenshots
+
+| Add or edit a tunnel | Production reason prompt |
+| --- | --- |
+| ![Tunnel editor](docs/screenshots/editor.png) | ![Production reason prompt](docs/screenshots/prod-reason.png) |
+
+| Activity log |
+| --- |
+| ![Activity log](docs/screenshots/activity.png) |
 
 ## Requirements
 

@@ -14,3 +14,4 @@ Thanks for helping out!
   `my-project`, `bastion`, `10.0.0.5` in code, tests, docs and screenshots.
 - Anything that becomes a `gcloud` argument must be validated in `src/core/config.js` with a strict pattern.
 - UI code must render user data with `textContent` (use the `h()` helper), never `innerHTML`.
+- Screenshots must use demo data only (fake projects, hosts and account). Never capture a real configuration.
